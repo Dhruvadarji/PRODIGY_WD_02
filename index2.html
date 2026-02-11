@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Professional Stopwatch</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 50px;
+    }
+
+    #stopwatch {
+      font-size: 3.5em;
+      margin-bottom: 30px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    button {
+      margin: 8px;
+      padding: 12px 25px;
+      font-size: 1em;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background: #ff9800;
+      color: #fff;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #e68900;
+    }
+
+    #laps {
+      list-style: none;
+      padding: 0;
+      margin-top: 30px;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+
+    #laps li {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 4px;
+      font-size: 1.1em;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2em;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <h1>⏱ Professional Stopwatch</h1>
+  <div id="stopwatch">00:00:00.000</div>
+  <button id="start">Start</button>
+  <button id="pause">Pause</button>
+  <button id="reset">Reset</button>
+  <button id="lap">Lap</button>
+  <ul id="laps"></ul>
+
+  <script>
+    let startTime, updatedTime, difference, tInterval;
+    let running = false;
+    let savedTime = 0;
+
+    const stopwatch = document.getElementById("stopwatch");
+    const laps = document.getElementById("laps");
+
+    document.getElementById("start").onclick = () => {
+      if (!running) {
+        startTime = new Date().getTime() - savedTime;
+        tInterval = setInterval(updateTime, 10); // update every 10ms
+        running = true;
+      }
+    };
+
+    document.getElementById("pause").onclick = () => {
+      if (running) {
+        clearInterval(tInterval);
+        savedTime = difference;
+        running = false;
+      }
+    };
+
+    document.getElementById("reset").onclick = () => {
+      clearInterval(tInterval);
+      stopwatch.innerHTML = "00:00:00.000";
+      laps.innerHTML = "";
+      running = false;
+      savedTime = 0;
+    };
+
+    document.getElementById("lap").onclick = () => {
+      if (running) {
+        const li = document.createElement("li");
+        li.textContent = stopwatch.innerHTML;
+        laps.appendChild(li);
+      }
+    };
+
+    function updateTime() {
+      updatedTime = new Date().getTime();
+      difference = updatedTime - startTime;
+
+      let milliseconds = difference % 1000;
+      let seconds = Math.floor((difference / 1000) % 60);
+      let minutes = Math.floor((difference / (1000 * 60)) % 60);
+      let hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+
+      stopwatch.innerHTML =
+        (hours < 10 ? "0" : "") + hours + ":" +
+        (minutes < 10 ? "0" : "") + minutes + ":" +
+        (seconds < 10 ? "0" : "") + seconds + "." +
+        (milliseconds < 100 ? (milliseconds < 10 ? "00" : "0") : "") + milliseconds;
+    }
+  </script>
+</body>
+</html>
